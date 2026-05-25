@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arbitaj Bot — Panel Önizleme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+:root{--bg:#0a0c10;--bg-1:#0f1218;--bg-2:#14181f;--bg-3:#1a1f28;--border:#1f2330;--border-2:#272c3a;--border-focus:#3b5bcf;--text:#e6e9ef;--text-2:#b3b9c5;--text-dim:#7a8290;--text-faint:#525a6b;--accent:#5b8def;--accent-2:#4575e0;--accent-soft:rgba(91,141,239,0.12);--accent-glow:rgba(91,141,239,0.3);--ok:#34d399;--ok-soft:rgba(52,211,153,0.12);--warn:#fbbf24;--warn-soft:rgba(251,191,36,0.12);--err:#f87171;--err-soft:rgba(248,113,113,0.12);--pos:#4ade80;--neg:#f87171;--r-sm:6px;--r-md:8px;--r-lg:12px;--r-xl:16px;--sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;--sp-7:32px;--sp-8:40px;--shadow-sm:0 1px 2px rgba(0,0,0,0.3);--shadow-md:0 4px 12px rgba(0,0,0,0.35);--shadow-lg:0 12px 32px rgba(0,0,0,0.45);--font-sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--font-mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}*::before,*::after{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font-sans);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"cv11","ss01","ss03"}
+::selection{background:var(--accent-glow)}::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border-2);border-radius:6px}::-webkit-scrollbar-thumb:hover{background:#343b4d}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.sidebar{background:var(--bg-1);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:var(--sp-5) 0;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-5) var(--sp-5);margin-bottom:var(--sp-4);border-bottom:1px solid var(--border)}
+.brand-logo{width:32px;height:32px;background:linear-gradient(135deg,#6296ff 0%,#8b5cf6 100%);border-radius:9px;display:grid;place-items:center;color:white;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(91,141,239,0.3);letter-spacing:-0.02em}
+.brand-name{font-weight:600;font-size:15px;letter-spacing:-0.01em}
+.brand-tag{font-size:11px;color:var(--text-dim);margin-top:1px}
+.nav{list-style:none;padding:0 var(--sp-3);margin:0;flex:1;display:flex;flex-direction:column;gap:2px}
+.nav button{display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:9px var(--sp-3);background:transparent;color:var(--text-2);border:0;border-radius:var(--r-md);cursor:pointer;font-size:13.5px;font-weight:500;text-align:left;transition:background .12s ease,color .12s ease;font-family:inherit}
+.nav button:hover{background:var(--bg-2);color:var(--text)}
+.nav button.active{background:var(--accent-soft);color:var(--accent)}
+.nav button.active .nav-icon{color:var(--accent)}
+.nav-icon{width:18px;height:18px;flex-shrink:0;opacity:0.9}
+.sidebar-foot{padding:var(--sp-4) var(--sp-5) 0;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);font-size:12px}
+.user-pill{display:flex;align-items:center;gap:var(--sp-2);color:var(--text-2)}
+.user-avatar{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#475569,#334155);display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--text);text-transform:uppercase}
+.sidebar-foot a{color:var(--text-dim);padding:6px 10px;border-radius:var(--r-sm);transition:background .12s,color .12s}
+.sidebar-foot a:hover{background:var(--bg-2);color:var(--text);text-decoration:none}
+.menu-toggle{display:none}
+.sidebar-backdrop{display:none}
+.main{padding:var(--sp-6) var(--sp-7);overflow-x:auto;max-width:100%;min-width:0}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--sp-4);margin-bottom:var(--sp-6);flex-wrap:wrap}
+.topbar-left{min-width:0}
+.page-title{font-size:22px;font-weight:600;margin:0;letter-spacing:-0.02em}
+.page-sub{color:var(--text-dim);font-size:13px;margin-top:3px}
+.topbar-right{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:11.5px;font-weight:600;letter-spacing:0.02em;background:var(--bg-2);color:var(--text-dim);border:1px solid var(--border);white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
+.pill.ok{color:var(--ok);border-color:var(--ok-soft);background:var(--ok-soft)}
+.pill.warn{color:var(--warn);border-color:var(--warn-soft);background:var(--warn-soft)}
+.pill.err{color:var(--err);border-color:var(--err-soft);background:var(--err-soft)}
+.pill.off{color:var(--text-faint)}
+.pill.info{color:var(--accent);border-color:var(--accent-soft);background:var(--accent-soft)}
+.pill.no-dot::before{display:none}
+.card{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-5);margin-bottom:var(--sp-4)}
+.card-header{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin-bottom:var(--sp-4)}
+.card-header h2,.card-header h3{margin:0}
+.card h2{font-size:13px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.07em;margin:0 0 var(--sp-4)}
+.card h3{font-size:14px;font-weight:600;color:var(--text);margin:0 0 var(--sp-3);letter-spacing:-0.01em}
+.card.nested{background:var(--bg-2);border-color:var(--border-2);padding:var(--sp-4) var(--sp-5)}
+.grid{display:grid;gap:var(--sp-4)}
+.grid-2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.stat{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:var(--sp-5);position:relative;overflow:hidden;transition:border-color .15s,transform .15s}
+.stat:hover{border-color:var(--border-2)}
+.stat-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:var(--sp-3)}
+.stat-label{font-size:11.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.07em;font-weight:500}
+.stat-icon{width:28px;height:28px;border-radius:var(--r-sm);background:var(--bg-2);display:grid;place-items:center;color:var(--text-dim)}
+.stat-icon svg{width:14px;height:14px}
+.stat-icon.accent{background:var(--accent-soft);color:var(--accent)}
+.stat-icon.ok{background:var(--ok-soft);color:var(--ok)}
+.stat-icon.warn{background:var(--warn-soft);color:var(--warn)}
+.stat-icon.violet{background:rgba(139,92,246,0.12);color:#a78bfa}
+.stat-value{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-0.02em;line-height:1.2}
+.stat-value.sm{font-size:18px}
+.stat-sub{font-size:12px;color:var(--text-faint);margin-top:4px;font-variant-numeric:tabular-nums}
+.stat .pos{color:var(--pos)}.stat .neg{color:var(--neg)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-weight:500;color:var(--text-dim);padding:9px var(--sp-3);border-bottom:1px solid var(--border);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;white-space:nowrap}
+tbody td{padding:11px var(--sp-3);border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr{transition:background .1s}tbody tr:hover{background:var(--bg-2)}
+.tbl-wrap{overflow-x:auto;border-radius:var(--r-md);margin:0 calc(var(--sp-5) * -1);padding:0 var(--sp-5)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 14px;background:var(--accent);color:white;border:1px solid var(--accent);border-radius:var(--r-md);cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;transition:background .12s,border-color .12s,transform .04s,box-shadow .12s;white-space:nowrap}
+.btn:hover{background:var(--accent-2);border-color:var(--accent-2)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-glow)}
+.btn:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
+.btn.secondary{background:var(--bg-2);color:var(--text);border-color:var(--border-2)}
+.btn.secondary:hover{background:var(--bg-3);border-color:var(--border-2)}
+.btn.ghost{background:transparent;color:var(--text-2);border-color:transparent}
+.btn.ghost:hover{background:var(--bg-2);color:var(--text)}
+.btn.success{background:var(--ok);color:#052e1c;border-color:var(--ok)}
+.btn.success:hover{background:#2bbd84;border-color:#2bbd84}
+.btn.danger{background:var(--err);color:#2a0808;border-color:var(--err)}
+.btn.danger:hover{background:#ea5a5a;border-color:#ea5a5a}
+.btn.sm{padding:6px 10px;font-size:12.5px}
+.btn.lg{padding:11px 18px;font-size:14px}
+.btn.icon{padding:7px;min-width:32px}
+.btn-row{display:flex;gap:var(--sp-2);flex-wrap:wrap;align-items:center}
+.field{display:block;margin-bottom:var(--sp-4)}
+.field-label{display:block;font-size:12.5px;font-weight:500;color:var(--text-2);margin-bottom:6px}
+.field-hint{font-size:11.5px;color:var(--text-faint);margin-top:5px;line-height:1.4}
+.input,.select{width:100%;padding:9px 11px;background:var(--bg);color:var(--text);border:1px solid var(--border-2);border-radius:var(--r-md);font-size:13px;font-family:inherit;transition:border-color .12s,box-shadow .12s,background .12s;height:38px;line-height:1.4}
+.input:hover,.select:hover{border-color:#343b4d}
+.input:focus,.select:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px var(--accent-glow);background:var(--bg-1)}
+.input::placeholder{color:var(--text-faint)}
+.input.mono,.select.mono{font-family:var(--font-mono);font-size:12.5px}
+.select{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a8290' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;appearance:none;padding-right:30px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)}
+.form-row > .field{margin-bottom:0}
+@media (max-width:640px){.form-row{grid-template-columns:1fr}}
+.toggle{display:inline-flex;align-items:center;gap:var(--sp-3);cursor:pointer;user-select:none;font-size:13px;color:var(--text-2)}
+.toggle input{display:none}
+.toggle-track{flex-shrink:0;width:36px;height:20px;border-radius:999px;background:var(--border-2);position:relative;transition:background .15s}
+.toggle-track::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:white;transition:transform .15s;box-shadow:0 1px 3px rgba(0,0,0,0.4)}
+.toggle input:checked + .toggle-track{background:var(--accent)}
+.toggle input:checked + .toggle-track::after{transform:translateX(16px)}
+.subtabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin:calc(var(--sp-5) * -1) calc(var(--sp-5) * -1) var(--sp-5);padding:0 var(--sp-4)}
+.subtabs button{background:transparent;color:var(--text-dim);border:0;padding:13px 14px;cursor:pointer;font-size:13px;font-weight:500;font-family:inherit;border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .12s,border-color .12s}
+.subtabs button:hover{color:var(--text)}
+.subtabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+.sides{display:grid;grid-template-columns:1fr auto 1fr;gap:var(--sp-4);align-items:stretch}
+@media (max-width:640px){.sides{grid-template-columns:1fr}.sides .side-arrow{display:none}}
+.side-card{background:var(--bg-2);border:1px solid var(--border-2);border-radius:var(--r-md);padding:var(--sp-4) var(--sp-5);display:flex;flex-direction:column;min-height:110px}
+.side-role{font-size:10.5px;letter-spacing:0.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:6px;font-weight:600}
+.side-ex{font-size:18px;font-weight:600;letter-spacing:-0.01em;display:flex;align-items:center;gap:var(--sp-2)}
+.side-bal{font-size:13px;color:var(--text-2);margin-top:var(--sp-3);font-variant-numeric:tabular-nums;line-height:1.7}
+.side-arrow{display:grid;place-items:center;color:var(--text-dim);width:36px}
+.side-arrow svg{width:20px;height:20px}
+.chart-wrap{position:relative;height:240px;width:100%}
+.log-area{background:#06080c;border:1px solid var(--border);border-radius:var(--r-md);padding:var(--sp-4);font-family:var(--font-mono);font-size:12px;line-height:1.65;white-space:pre-wrap;max-height:600px;overflow:auto;color:var(--text-2)}
+.log-area span{display:block}
+.log-area .ln-error{color:var(--err)}
+.log-area .ln-warn{color:var(--warn)}
+.log-area .ln-info{color:var(--text-2)}
+.modal-mask{position:fixed;inset:0;background:rgba(5,7,10,0.7);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:100;padding:var(--sp-5)}
+.modal-mask.open{display:flex}
+.modal{background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-xl);max-width:720px;width:100%;max-height:80vh;overflow:auto;padding:var(--sp-6);box-shadow:var(--shadow-lg)}
+.modal h3{margin:0 0 var(--sp-4);font-size:16px;font-weight:600}
+.modal pre{background:#06080c;padding:var(--sp-4);border-radius:var(--r-md);overflow:auto;font-size:12px;color:var(--text-2);font-family:var(--font-mono)}
+.toast{position:fixed;right:var(--sp-5);bottom:var(--sp-5);background:var(--bg-1);border:1px solid var(--border-2);padding:11px 14px;border-radius:var(--r-md);font-size:13px;box-shadow:var(--shadow-md);z-index:200;opacity:0;transform:translateY(8px);transition:opacity .2s ease,transform .2s ease;max-width:380px;display:flex;align-items:center;gap:var(--sp-2);pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.err{border-color:rgba(248,113,113,0.4);color:#fca5a5}
+.toast.ok{border-color:rgba(52,211,153,0.4);color:#6ee7b7}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.dim{color:var(--text-dim)}.faint{color:var(--text-faint)}.mono{font-family:var(--font-mono)}.tabular{font-variant-numeric:tabular-nums}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px var(--sp-4);font-size:13px}.kv dt{color:var(--text-dim)}.kv dd{margin:0;font-variant-numeric:tabular-nums;word-break:break-all}
+.divider{height:1px;background:var(--border);margin:var(--sp-5) 0;border:0}
+.row{display:flex;align-items:center;gap:var(--sp-3);flex-wrap:wrap}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);flex-wrap:wrap}
+.spacer{flex:1}
+.empty{padding:var(--sp-7) var(--sp-5);text-align:center;color:var(--text-faint);font-size:13px}
+.empty-icon{width:44px;height:44px;margin:0 auto var(--sp-3);border-radius:var(--r-md);background:var(--bg-2);display:grid;place-items:center;color:var(--text-dim)}
+.view{display:none}.view.active{display:block;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.banner{display:flex;gap:var(--sp-3);align-items:flex-start;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-md);font-size:13px;margin-bottom:var(--sp-4)}
+.banner.err{background:var(--err-soft);border:1px solid rgba(248,113,113,0.3);color:#fca5a5}
+.banner.warn{background:var(--warn-soft);border:1px solid rgba(251,191,36,0.3);color:#fde68a}
+.banner.info{background:var(--accent-soft);border:1px solid rgba(91,141,239,0.3);color:#bfd5ff}
+.banner-icon{flex-shrink:0;width:18px;height:18px}
+@media (max-width:880px){.app{grid-template-columns:1fr}.sidebar{position:fixed;top:0;left:0;width:232px;height:100vh;z-index:50;transform:translateX(-100%);transition:transform .2s ease;box-shadow:var(--shadow-lg)}.sidebar.open{transform:translateX(0)}.sidebar-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:49;display:none}.sidebar-backdrop.show{display:block}.menu-toggle{display:inline-flex !important;align-items:center;justify-content:center;background:var(--bg-1);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:var(--r-md);cursor:pointer}.menu-toggle svg{width:18px;height:18px}.main{padding:var(--sp-4)}.page-title{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">A</div>
+      <div>
+        <div class="brand-name">Arbitaj Bot</div>
+        <div class="brand-tag">WhiteBit ↔ MEXC</div>
+      </div>
+    </div>
+    <ul class="nav" id="nav">
+      <li><button data-view="dashboard" class="active">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button></li>
+      <li><button data-view="trades">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+        İşlemler
+      </button></li>
+      <li><button data-view="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Ayarlar
+      </button></li>
+      <li><button data-view="logs">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        Loglar
+      </button></li>
+    </ul>
+    <div class="sidebar-foot">
+      <div class="user-pill">
+        <div class="user-avatar">A</div>
+        <span>admin</span>
+      </div>
+      <a href="#" onclick="event.preventDefault()">⎋ Çıkış</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="banner info" style="margin-bottom:var(--sp-5)">
+      <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <div><b>Önizleme modu</b> — Bu, panelin görsel önizlemesidir. Tüm veriler statik. Gerçek bot için <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px">config.yaml</code> doldurun ve <code style="background:rgba(0,0,0,0.3);padding:1px 5px;border-radius:4px">python main.py</code> çalıştırın.</div>
+    </div>
+
+    <div class="topbar">
+      <div class="topbar-left row" style="gap:var(--sp-3);">
+        <button class="menu-toggle" id="menu-toggle">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <div class="page-sub" id="page-sub">Bot durumu ve canlı arbitraj farkı</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span class="pill warn">PAPER MODE</span>
+        <span class="pill ok">ÇALIŞIYOR</span>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="grid grid-4" style="margin-bottom:var(--sp-5);">
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Toplam kâr</span>
+            <span class="stat-icon ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
+          </div>
+          <div class="stat-value"><span class="pos">+47.8243</span> USDT</div>
+          <div class="stat-sub">son trade 14:42:18</div>
+        </div>
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Bugünkü trade</span>
+            <span class="stat-icon accent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></span>
+          </div>
+          <div class="stat-value">14</div>
+          <div class="stat-sub">limit 50</div>
+        </div>
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Anlık spread</span>
+            <span class="stat-icon violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+          </div>
+          <div class="stat-value"><span class="pos">0.823%</span></div>
+          <div class="stat-sub">eşik 0.60%</div>
+        </div>
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Simüle (net)</span>
+            <span class="stat-icon warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          </div>
+          <div class="stat-value">0.741%</div>
+          <div class="stat-sub">slippage tol. 0.30%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Pozisyon ve Kontrol</h2></div>
+        <div class="sides">
+          <div class="side-card">
+            <div class="side-role">Coin tarafı (satıcı)</div>
+            <div class="side-ex">whitebit</div>
+            <div class="side-bal"><b>HD</b> 2,438.214500<br><b>USDT</b> 3.842100</div>
+          </div>
+          <div class="side-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+          <div class="side-card">
+            <div class="side-role">Para tarafı (alıcı)</div>
+            <div class="side-ex">mexc</div>
+            <div class="side-bal"><b>HD</b> 0.000000<br><b>USDT</b> 147.823200</div>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="btn-row">
+          <button class="btn success"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> Başlat</button>
+          <button class="btn secondary"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg> Durdur</button>
+          <button class="btn secondary"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg> Pause sonrası devam</button>
+          <span class="spacer"></span>
+          <button class="btn ghost sm">⟳ Re-init</button>
+          <button class="btn ghost sm">⇄ Tarafları çevir</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Spread % (son ~5 dk)</h2>
+          <div class="chart-wrap"><canvas id="chart-spread"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Kümülatif Kâr (USDT)</h2>
+          <div class="chart-wrap"><canvas id="chart-pnl"></canvas></div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Borsa Bağlantıları</h2>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Borsa</th><th>Durum</th><th>Best bid</th><th>Best ask</th><th>Son kontrol</th></tr></thead>
+              <tbody>
+                <tr><td><b>whitebit</b></td><td><span class="pill ok" style="padding:3px 9px;font-size:11px">OK</span></td><td class="mono">0.04318210</td><td class="mono">0.04321400</td><td class="dim">14:43:22</td></tr>
+                <tr><td><b>mexc</b></td><td><span class="pill ok" style="padding:3px 9px;font-size:11px">OK</span></td><td class="mono">0.04281100</td><td class="mono">0.04283900</td><td class="dim">14:43:22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Son İşlemler</h2>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Zaman</th><th>Sat</th><th>Al</th><th>Net</th></tr></thead>
+              <tbody>
+                <tr><td class="dim">14</td><td class="mono dim">14:42:18</td><td class="mono">104.81 <span class="dim">@ whitebit</span></td><td class="mono">100.00 <span class="dim">@ mexc</span></td><td class="pos mono">+4.81</td></tr>
+                <tr><td class="dim">13</td><td class="mono dim">14:31:05</td><td class="mono">103.47 <span class="dim">@ mexc</span></td><td class="mono">100.00 <span class="dim">@ whitebit</span></td><td class="pos mono">+3.47</td></tr>
+                <tr><td class="dim">12</td><td class="mono dim">14:18:51</td><td class="mono">102.92 <span class="dim">@ whitebit</span></td><td class="mono">100.00 <span class="dim">@ mexc</span></td><td class="pos mono">+2.92</td></tr>
+                <tr><td class="dim">11</td><td class="mono dim">13:58:09</td><td class="mono">104.13 <span class="dim">@ mexc</span></td><td class="mono">100.00 <span class="dim">@ whitebit</span></td><td class="pos mono">+4.13</td></tr>
+                <tr><td class="dim">10</td><td class="mono dim">13:42:34</td><td class="mono">103.91 <span class="dim">@ whitebit</span></td><td class="mono">100.00 <span class="dim">@ mexc</span></td><td class="pos mono">+3.91</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRADES -->
+    <div class="view" id="view-trades">
+      <div class="card">
+        <div class="card-header">
+          <h2 style="margin:0;">İşlem Geçmişi</h2>
+          <div class="btn-row">
+            <select class="select" style="width:90px"><option>20</option><option selected>50</option><option>100</option></select>
+            <select class="select" style="width:140px"><option>Tüm durumlar</option><option>OK</option><option>Error</option></select>
+            <button class="btn secondary sm">↻ Yenile</button>
+            <a class="btn sm" href="#" onclick="event.preventDefault()">⬇ CSV</a>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Zaman UTC</th><th>Pair</th><th>Coin →</th><th>Sat miktar</th><th>Sat USDT</th><th>Para ←</th><th>Al USDT</th><th>Al miktar</th><th>Net PnL</th><th>Spread%</th><th>Durum</th><th></th></tr></thead>
+            <tbody id="trades-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="subtabs" id="settings-tabs">
+          <button data-tab="trading" class="active">Trading</button>
+          <button data-tab="risk">Risk</button>
+          <button data-tab="exchanges">Borsalar</button>
+          <button data-tab="telegram">Telegram</button>
+          <button data-tab="web">Panel</button>
+        </div>
+        <div class="settings-pane" data-pane="trading">
+          <div class="form-row">
+            <div class="field"><label class="field-label">Parite</label><input class="input mono" value="HD/USDT"/><div class="field-hint">Her iki borsada da listeli olmalı.</div></div>
+            <div class="field"><label class="field-label">Sabit alım tutarı (USDT)</label><input class="input" type="number" value="100" /><div class="field-hint">Her trade'de para tarafında bu kadar USDT'lik market alım yapılır.</div></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label class="field-label">Minimum spread (%)</label><input class="input" type="number" value="0.6" step="0.01"/><div class="field-hint">Komisyonlar düşülmüş net spread bu eşiği geçince trade tetiklenir.</div></div>
+            <div class="field"><label class="field-label">Slippage toleransı (%)</label><input class="input" type="number" value="0.3" step="0.01"/><div class="field-hint">Simüle ortalama fiyat üzerinden net spread bu kadar düşerse trade atlanır.</div></div>
+          </div>
+          <div class="form-row">
+            <div class="field"><label class="field-label">Tick aralığı (ms)</label><input class="input" type="number" value="500"/><div class="field-hint">Bot kaç ms aralıkla fiyat kontrol etsin.</div></div>
+            <div class="field"><label class="field-label">Min coin miktarı (init için)</label><input class="input" type="number" value="0.0001"/><div class="field-hint">Bu kadar coin yoksa bot başlatılmaz.</div></div>
+          </div>
+          <div class="field">
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-track"></span><span><b>Paper trading</b> &nbsp;<span class="dim">— Gerçek emir göndermez, orderbook üzerinden simüle eder.</span></span></label>
+          </div>
+          <div class="btn-row" style="margin-top:var(--sp-5);"><button class="btn">Kaydet</button><span class="dim" style="font-size:12px;">Değişiklikler bir sonraki tick'te aktif.</span></div>
+        </div>
+        <div class="settings-pane" data-pane="risk" style="display:none">
+          <div class="form-row">
+            <div class="field"><label class="field-label">Günlük max trade</label><input class="input" type="number" value="50"/><div class="field-hint">Aşılırsa bot otomatik pause olur.</div></div>
+            <div class="field"><label class="field-label">Ardışık hata limiti</label><input class="input" type="number" value="3"/><div class="field-hint">Bu kadar ardışık hatadan sonra bot durur.</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:var(--sp-5);"><button class="btn">Kaydet</button></div>
+        </div>
+        <div class="settings-pane" data-pane="exchanges" style="display:none">
+          <div class="banner warn" style="margin-bottom:var(--sp-5);"><svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><div>API anahtarlarını <b>withdraw yetkisi olmadan</b> oluşturun. Maskelenmiş alanlar boş bırakıldığında değiştirilmez. Anahtar değişikliği <b>bot restart</b> ile aktif olur.</div></div>
+          <div class="card nested">
+            <h3>WhiteBit</h3>
+            <div class="form-row">
+              <div class="field"><label class="field-label">API Key</label><input class="input mono" value="abcd…wxyz"/></div>
+              <div class="field"><label class="field-label">API Secret</label><input class="input mono" type="password" placeholder="••••"/></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label class="field-label">Taker komisyon</label><input class="input" type="number" value="0.001" step="0.0001"/><div class="field-hint">0.001 = %0.1</div></div>
+              <div class="field row" style="align-self:end; gap:var(--sp-3);"><button class="btn secondary sm">🔌 Bağlantıyı test et</button><span class="pos" style="font-size:12px;">✓ OK • bid 0.04318210 / ask 0.04321400</span></div>
+            </div>
+          </div>
+          <div class="card nested">
+            <h3>MEXC</h3>
+            <div class="form-row">
+              <div class="field"><label class="field-label">API Key</label><input class="input mono" value="mxef…pq89"/></div>
+              <div class="field"><label class="field-label">API Secret</label><input class="input mono" type="password" placeholder="••••"/></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><label class="field-label">Taker komisyon</label><input class="input" type="number" value="0.001" step="0.0001"/><div class="field-hint">0.001 = %0.1</div></div>
+              <div class="field row" style="align-self:end; gap:var(--sp-3);"><button class="btn secondary sm">🔌 Bağlantıyı test et</button><span class="dim" style="font-size:12px;"></span></div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top:var(--sp-5);"><button class="btn">Kaydet</button></div>
+        </div>
+        <div class="settings-pane" data-pane="telegram" style="display:none">
+          <div class="field"><label class="toggle"><input type="checkbox" checked /><span class="toggle-track"></span><span><b>Telegram bildirimi aktif</b></span></label></div>
+          <div class="form-row">
+            <div class="field"><label class="field-label">Bot Token</label><input class="input mono" type="password" placeholder="••••" value="abcdefg"/><div class="field-hint">@BotFather'dan oluştur. Format: 1234567890:ABC...</div></div>
+            <div class="field"><label class="field-label">Chat ID</label><input class="input mono" value="123456789"/><div class="field-hint">@userinfobot'a yaz, sana chat ID'ni söyler.</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:var(--sp-5);"><button class="btn">Kaydet</button><button class="btn secondary">📨 Test mesajı gönder</button></div>
+        </div>
+        <div class="settings-pane" data-pane="web" style="display:none">
+          <div class="form-row">
+            <div class="field"><label class="field-label">Kullanıcı adı</label><input class="input" value="admin"/></div>
+            <div class="field"><label class="field-label">Şifre (değiştirmek için)</label><input class="input" type="password" placeholder="••••"/><div class="field-hint">Boş bırakırsanız mevcut şifre korunur.</div></div>
+          </div>
+          <div class="btn-row" style="margin-top:var(--sp-5);"><button class="btn">Kaydet</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LOGS -->
+    <div class="view" id="view-logs">
+      <div class="card">
+        <div class="card-header">
+          <h2 style="margin:0;">Canlı Loglar</h2>
+          <div class="btn-row">
+            <select class="select" style="width:160px"><option>Tüm seviyeler</option><option>Sadece ERROR</option><option>WARNING+</option><option>INFO+</option></select>
+            <select class="select" style="width:100px"><option>100</option><option selected>200</option><option>500</option></select>
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-track"></span><span style="font-size:12.5px;">Auto-scroll</span></label>
+          </div>
+        </div>
+        <div class="log-area"><span class="ln-info">14:43:22 INFO     Spread tetiklendi: top=0.812% sim=0.741% (coin=2438.21 @ whitebit, fixed_buy=100.0 @ mexc)</span><span class="ln-info">14:43:22 INFO     TRADE BAŞLA | sat 2438.214500 HD/USDT @ whitebit → al 100.0 USDT @ mexc</span><span class="ln-info">14:43:23 INFO     SAT OK | 2438.214500 @ 0.0431821 = 105.3211 USDT (id=wb-77234)</span><span class="ln-info">14:43:23 INFO     AL OK  | 2336.991200 @ 0.0427892 = 100.0000 USDT (id=mx-22019)</span><span class="ln-info">14:43:23 INFO     NET PnL: +5.3211 USDT</span><span class="ln-warn">14:41:08 WARNING  Slippage sonrası net spread düşük (0.184% &lt; 0.300%) → atla</span><span class="ln-info">14:38:45 INFO     Döngü başlıyor: tick=0.5s, min_spread=0.6%, slip_tol=0.3%, fixed_buy=100.0</span><span class="ln-info">14:38:44 INFO     mexc: HD/USDT OK (min_amount=0.1, min_cost=5)</span><span class="ln-info">14:38:43 INFO     whitebit: HD/USDT OK (min_amount=0.1, min_cost=5)</span><span class="ln-info">14:38:42 INFO     Init: HD/USDT için bakiyeler okunuyor</span><span class="ln-info">14:38:41 INFO     Config yüklendi: config.yaml (paper_trading=True)</span><span class="ln-error">14:21:09 ERROR    Döngü hatası: Connection timeout (whitebit fetch_orderbook)</span><span class="ln-warn">14:21:08 WARNING  mexc HD bakiyesi 0; durum tutarsız olabilir</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+// Navigation
+$$("#nav button").forEach(b => b.onclick = () => {
+  const v = b.dataset.view;
+  $$("#nav button").forEach(x => x.classList.toggle("active", x.dataset.view === v));
+  $$(".view").forEach(el => el.classList.toggle("active", el.id === `view-${v}`));
+  const titles = {
+    dashboard: ["Dashboard","Bot durumu ve canlı arbitraj farkı"],
+    trades: ["İşlemler","Tüm trade geçmişi"],
+    settings: ["Ayarlar","Bot davranışı, borsalar, bildirim, panel"],
+    logs: ["Loglar","Canlı log akışı"],
+  };
+  $("#page-title").textContent = titles[v][0];
+  $("#page-sub").textContent = titles[v][1];
+});
+
+// Sub-tabs (settings)
+$$("#settings-tabs button").forEach(b => b.onclick = () => {
+  $$("#settings-tabs button").forEach(x => x.classList.toggle("active", x === b));
+  $$(".settings-pane").forEach(p => p.style.display = (p.dataset.pane === b.dataset.tab) ? "block" : "none");
+});
+
+// Mobile menu
+$("#menu-toggle")?.addEventListener("click", () => {
+  $("#sidebar").classList.toggle("open");
+  $("#sidebar-backdrop").classList.toggle("show");
+});
+$("#sidebar-backdrop")?.addEventListener("click", () => {
+  $("#sidebar").classList.remove("open");
+  $("#sidebar-backdrop").classList.remove("show");
+});
+
+// Mock trades table
+const mockTrades = Array.from({length: 14}, (_, i) => {
+  const id = 14 - i;
+  const odd = id % 2;
+  const ts = new Date(Date.now() - i * 11 * 60 * 1000).toISOString().replace("T"," ").slice(0,19);
+  const sellVal = 100 + Math.random() * 6;
+  const buyVal = 100;
+  const pnl = sellVal - buyVal;
+  return {
+    id, ts_utc: ts, pair: "HD/USDT",
+    coin_side: odd ? "whitebit" : "mexc",
+    money_side: odd ? "mexc" : "whitebit",
+    sell_amount: 2300 + Math.random() * 200,
+    sell_value_usdt: sellVal,
+    buy_quote_usdt: buyVal,
+    buy_amount: 2300 + Math.random() * 200,
+    net_pnl_usdt: pnl,
+    spread_pct: 0.5 + Math.random() * 0.6,
+    status: "ok",
+  };
+});
+const fmt = (n, d = 4) => Number(n).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const pcls = v => v >= 0 ? "pos" : "neg";
+const tb = $("#trades-tbody");
+tb.innerHTML = mockTrades.map(t => `
+  <tr>
+    <td class="dim">${t.id}</td>
+    <td class="mono dim">${t.ts_utc}</td>
+    <td class="mono">${t.pair}</td>
+    <td>${t.coin_side}</td>
+    <td class="mono">${fmt(t.sell_amount, 6)}</td>
+    <td class="mono">${fmt(t.sell_value_usdt)}</td>
+    <td>${t.money_side}</td>
+    <td class="mono">${fmt(t.buy_quote_usdt)}</td>
+    <td class="mono">${fmt(t.buy_amount, 6)}</td>
+    <td class="${pcls(t.net_pnl_usdt)} mono">${fmt(t.net_pnl_usdt)}</td>
+    <td class="mono">${fmt(t.spread_pct, 3)}</td>
+    <td>${t.status}</td>
+    <td><button class="btn ghost sm">Detay</button></td>
+  </tr>`).join("");
+
+// Charts
+window.addEventListener("DOMContentLoaded", () => {
+  if (!window.Chart) return;
+  const common = {
+    responsive: true, maintainAspectRatio: false, animation: false,
+    plugins: { legend: { labels: { color: "#9aa3b2", font: { size: 11 } } } },
+    scales: {
+      x: { ticks: { color: "#6b7385", font: { size: 10 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 6 }, grid: { color: "#1a1f2c" } },
+      y: { ticks: { color: "#6b7385", font: { size: 10 } }, grid: { color: "#1a1f2c" } },
+    },
+  };
+  const N = 60;
+  const labels = Array.from({length: N}, (_, i) => {
+    const d = new Date(Date.now() - (N - i) * 5000);
+    return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;
+  });
+  // Spread data: oscillating around 0.4-0.9
+  let v = 0.5, vs = 0.4;
+  const top = labels.map(() => { v += (Math.random() - 0.5) * 0.2; v = Math.max(0.1, Math.min(1.2, v)); return +v.toFixed(3); });
+  const sim = top.map(t => +(t - 0.07 - Math.random() * 0.05).toFixed(3));
+  new Chart($("#chart-spread"), {
+    type: "line",
+    data: { labels, datasets: [
+      { label: "Top spread %", data: top, borderColor: "#5b8def", backgroundColor: "rgba(91,141,239,0.15)", borderWidth: 1.5, fill: true, tension: 0.25, pointRadius: 0 },
+      { label: "Sim spread %", data: sim, borderColor: "#a78bfa", borderWidth: 1.5, fill: false, tension: 0.25, pointRadius: 0, borderDash: [4, 3] },
+    ]},
+    options: common,
+  });
+  // PnL data: cumulative increasing
+  let pnl = 0;
+  const pnls = Array.from({length: 14}, () => { pnl += 2 + Math.random() * 5; return +pnl.toFixed(2); });
+  const pnlLabels = pnls.map((_, i) => `T${i + 1}`);
+  new Chart($("#chart-pnl"), {
+    type: "line",
+    data: { labels: pnlLabels, datasets: [
+      { label: "Kümülatif PnL (USDT)", data: pnls, borderColor: "#22c55e", backgroundColor: "rgba(34,197,94,0.15)", borderWidth: 1.5, fill: true, tension: 0.25, pointRadius: 0 },
+    ]},
+    options: common,
+  });
+});
+</script>
+</body>
+</html>

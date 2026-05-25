@@ -1,0 +1,25 @@
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+.env
+
+config.yaml
+
+data/
+logs/
+
+# Gomulu Python (cok buyuk, repoya girmez)
+.python/
+
+# Installer ciktisi + guncelleme paketleri
+ciktilar/
+guncelleme/
+_update_staging/
+
+.idea/
+.vscode/
+*.swp
+.DS_Store

@@ -1,0 +1,53 @@
+pair: "BTC/USDT"
+
+exchanges:
+  whitebit:
+    api_key: "YOUR_WHITEBIT_API_KEY"
+    api_secret: "YOUR_WHITEBIT_API_SECRET"
+    taker_fee: 0.001
+  mexc:
+    api_key: "YOUR_MEXC_API_KEY"
+    api_secret: "YOUR_MEXC_API_SECRET"
+    taker_fee: 0.001
+
+trading:
+  fixed_buy_usdt: 100.0
+  min_spread_pct: 0.6
+  slippage_tolerance_pct: 0.3
+  tick_ms: 500
+  min_coin_amount: 0.0001
+  paper_trading: true
+
+risk:
+  max_trades_per_day: 50
+  consecutive_error_stop: 3
+  # Otomatik dur frenleri (0 = kapalı):
+  profit_target_usdt: 0    # Toplam kâr bu tutara ulaşınca bot durur
+  stop_loss_usdt: 0        # Toplam zarar bu tutara ulaşınca bot durur
+
+telegram:
+  enabled: true
+  bot_token: "YOUR_TELEGRAM_BOT_TOKEN"
+  chat_id: "YOUR_TELEGRAM_CHAT_ID"
+
+web:
+  host: "127.0.0.1"
+  port: 5000
+  username: "admin"
+  password: "change-me"
+  # Session imzalama için rastgele uzun bir string. Boş bırakılırsa her başlangıçta yeni üretilir
+  # (her restart'ta tüm oturumlar geçersiz olur). Üretmek için:
+  #   python -c "import secrets; print(secrets.token_hex(32))"
+  secret_key: ""
+
+update:
+  # Otomatik güncelleme kontrolü için version.json adresi (GitHub Releases vb.).
+  # Boş bırakılırsa güncelleme kontrolü kapalıdır.
+  # Örnek: https://github.com/KULLANICI/arbitaj-bot/releases/latest/download/version.json
+  check_url: "https://github.com/CihadSr/arbitaj-bot/releases/latest/download/version.json"
+  auto_check: true   # açılışta + panelde otomatik kontrol
+
+paths:
+  state_file: "data/state.json"
+  trades_db: "data/trades.db"
+  log_file: "logs/bot.log"

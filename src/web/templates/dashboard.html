@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arbitaj Bot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============== Sidebar backdrop (mobile) ============== -->
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+  <!-- ============== Sidebar ============== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-logo">A</div>
+      <div>
+        <div class="brand-name">Arbitaj Bot</div>
+        <div class="brand-tag">WhiteBit ↔ MEXC</div>
+      </div>
+    </div>
+
+    <ul class="nav" id="nav">
+      <li><button data-view="dashboard" class="active">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        Dashboard
+      </button></li>
+      <li><button data-view="trades">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-5"/></svg>
+        İşlemler
+      </button></li>
+      <li><button data-view="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        Ayarlar
+      </button></li>
+      <li><button data-view="logs">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+        Loglar
+      </button></li>
+    </ul>
+
+    <div class="sidebar-foot">
+      <div class="user-pill">
+        <div class="user-avatar">{{ username[:1] or "U" }}</div>
+        <span>{{ username }}</span>
+      </div>
+      <a href="/logout" title="Çıkış">⎋ Çıkış</a>
+    </div>
+    <div style="padding: 8px 20px 0; font-size: 11px; color: var(--text-faint);">
+      Sürüm <span id="app-version">—</span>
+    </div>
+  </aside>
+
+  <!-- ============== Main ============== -->
+  <main class="main">
+
+    <!-- ===== Topbar ===== -->
+    <div class="topbar">
+      <div class="topbar-left row" style="gap: var(--sp-3);">
+        <button class="menu-toggle" id="menu-toggle" aria-label="Menü">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div>
+          <h1 class="page-title" id="page-title">Dashboard</h1>
+          <div class="page-sub" id="page-sub">Bot durumu ve canlı arbitraj farkı</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="paper-pill" class="pill warn" style="display:none">PAPER MODE</span>
+        <span id="status-pill" class="pill off">—</span>
+      </div>
+    </div>
+
+    <!-- =================== DASHBOARD VIEW =================== -->
+    <div class="view active" id="view-dashboard">
+
+      <!-- Guncelleme banner (yeni surum varsa) -->
+      <div id="update-banner" class="banner" style="display:none; background: rgba(91,141,239,0.1); border:1px solid rgba(91,141,239,0.35); color:#bfd5ff; align-items:center; justify-content:space-between;">
+        <div style="display:flex; gap:12px; align-items:center;">
+          <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
+          <div><b>Yeni sürüm hazır:</b> <span id="update-version"></span> <span id="update-notes" class="dim"></span></div>
+        </div>
+        <button class="btn sm" id="btn-update">Güncelle</button>
+      </div>
+
+      <!-- KPIs -->
+      <div class="grid grid-4" style="margin-bottom: var(--sp-5);">
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Toplam kâr</span>
+            <span class="stat-icon ok">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </span>
+          </div>
+          <div class="stat-value" id="kpi-pnl">— USDT</div>
+          <div class="stat-sub" id="kpi-pnl-sub">son trade —</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Bugünkü trade</span>
+            <span class="stat-icon accent">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </span>
+          </div>
+          <div class="stat-value" id="kpi-today">—</div>
+          <div class="stat-sub" id="kpi-today-sub">limit —</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Anlık spread</span>
+            <span class="stat-icon violet">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+            </span>
+          </div>
+          <div class="stat-value" id="kpi-spread">—</div>
+          <div class="stat-sub" id="kpi-spread-sub">eşik —</div>
+        </div>
+
+        <div class="stat">
+          <div class="stat-head">
+            <span class="stat-label">Simüle (net)</span>
+            <span class="stat-icon warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            </span>
+          </div>
+          <div class="stat-value" id="kpi-sim">—</div>
+          <div class="stat-sub" id="kpi-sim-sub">slippage tol. —</div>
+        </div>
+      </div>
+
+      <!-- Bot su an ne yapiyor? -->
+      <div class="card" id="status-strip" style="display:flex; align-items:center; gap:14px; padding: 14px 20px;">
+        <span id="status-dot" style="width:12px; height:12px; border-radius:50%; background:var(--text-faint); flex-shrink:0; box-shadow:0 0 8px currentColor;"></span>
+        <div style="min-width:0;">
+          <div class="dim" style="font-size:11px; text-transform:uppercase; letter-spacing:.06em;">Bot şu an ne yapıyor?</div>
+          <div id="status-reason" style="font-size:14px; font-weight:500; margin-top:2px;">—</div>
+        </div>
+      </div>
+
+      <!-- Pause/Hata banner -->
+      <div id="paused-banner" class="banner err" style="display:none">
+        <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div id="paused-banner-text"></div>
+      </div>
+
+      <!-- Pozisyon + kontrol -->
+      <div class="card">
+        <div class="card-header">
+          <h2>Pozisyon ve Kontrol</h2>
+        </div>
+        <div class="sides">
+          <div class="side-card">
+            <div class="side-role">Coin tarafı (satıcı)</div>
+            <div class="side-ex" id="side-coin-ex">—</div>
+            <div class="side-bal" id="side-coin-bal">—</div>
+          </div>
+          <div class="side-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </div>
+          <div class="side-card">
+            <div class="side-role">Para tarafı (alıcı)</div>
+            <div class="side-ex" id="side-money-ex">—</div>
+            <div class="side-bal" id="side-money-bal">—</div>
+          </div>
+        </div>
+        <hr class="divider" />
+        <div class="btn-row">
+          <button class="btn success" id="btn-start">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Başlat
+          </button>
+          <button class="btn secondary" id="btn-stop">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>
+            Durdur
+          </button>
+          <button class="btn secondary" id="btn-resume">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Pause sonrası devam
+          </button>
+          <span class="spacer"></span>
+          <button class="btn ghost sm" id="btn-reinit" title="Borsalardan bakiyeleri yeniden oku ve tarafları otomatik ata">⟳ Re-init</button>
+          <button class="btn ghost sm" id="btn-swap" title="Coin/Para taraflarını manuel değiştir">⇄ Tarafları çevir</button>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Spread % (son ~5 dk)</h2>
+          <div class="chart-wrap"><canvas id="chart-spread"></canvas></div>
+        </div>
+        <div class="card">
+          <h2>Kümülatif Kâr (USDT)</h2>
+          <div class="chart-wrap"><canvas id="chart-pnl"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Performans ozeti -->
+      <div class="card">
+        <h2>Performans Özeti</h2>
+        <div class="grid grid-4" style="gap: var(--sp-3);">
+          <div class="stat" style="background: var(--bg-2);">
+            <div class="stat-label">Toplam işlem</div>
+            <div class="stat-value sm" id="perf-trades">—</div>
+            <div class="stat-sub" id="perf-wl">—</div>
+          </div>
+          <div class="stat" style="background: var(--bg-2);">
+            <div class="stat-label">Başarı oranı</div>
+            <div class="stat-value sm" id="perf-winrate">—</div>
+            <div class="stat-sub">kârlı işlem yüzdesi</div>
+          </div>
+          <div class="stat" style="background: var(--bg-2);">
+            <div class="stat-label">İşlem başına ort.</div>
+            <div class="stat-value sm" id="perf-avg">—</div>
+            <div class="stat-sub">ortalama net kâr</div>
+          </div>
+          <div class="stat" style="background: var(--bg-2);">
+            <div class="stat-label">En iyi / En kötü</div>
+            <div class="stat-value sm" id="perf-bestworst" style="font-size: 15px;">—</div>
+            <div class="stat-sub">tek işlemde</div>
+          </div>
+        </div>
+        <div id="perf-verdict" class="banner" style="margin: var(--sp-4) 0 0; display:none;"></div>
+      </div>
+
+      <!-- Health + son trade -->
+      <div class="grid grid-2">
+        <div class="card">
+          <h2>Borsa Bağlantıları</h2>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Borsa</th><th>Durum</th><th>Best bid</th><th>Best ask</th><th>Son kontrol</th></tr></thead>
+              <tbody id="ex-health-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Son İşlemler</h2>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Zaman</th><th>Sat</th><th>Al</th><th>Net</th></tr></thead>
+              <tbody id="recent-trades-tbody">
+                <tr><td colspan="5" class="empty"><div class="empty-icon">⌧</div>Henüz işlem yok.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== TRADES VIEW =================== -->
+    <div class="view" id="view-trades">
+      <div class="card">
+        <div class="card-header">
+          <h2 style="margin: 0;">İşlem Geçmişi</h2>
+          <div class="btn-row">
+            <select class="select" id="trades-limit" style="width: 90px;">
+              <option>20</option><option selected>50</option><option>100</option><option>200</option><option>500</option>
+            </select>
+            <select class="select" id="trades-status" style="width: 140px;">
+              <option value="">Tüm durumlar</option>
+              <option value="ok">OK</option>
+              <option value="error">Error</option>
+            </select>
+            <button class="btn secondary sm" id="trades-refresh">↻ Yenile</button>
+            <a class="btn sm" href="/api/trades.csv">⬇ CSV</a>
+          </div>
+        </div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr>
+              <th>#</th><th>Zaman</th><th>Pair</th>
+              <th>Coin →</th><th>Sat miktar</th><th>Sat USDT</th>
+              <th>Para ←</th><th>Al USDT</th><th>Al miktar</th>
+              <th>Net PnL</th><th>Spread%</th><th>Durum</th><th></th>
+            </tr></thead>
+            <tbody id="trades-tbody"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="trades-empty" style="display:none">
+          <div class="empty-icon">⌧</div>
+          Bu filtreyle eşleşen işlem yok.
+        </div>
+      </div>
+    </div>
+
+    <!-- =================== SETTINGS VIEW =================== -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="subtabs" id="settings-tabs">
+          <button data-tab="trading" class="active">Trading</button>
+          <button data-tab="risk">Risk</button>
+          <button data-tab="exchanges">Borsalar</button>
+          <button data-tab="telegram">Telegram</button>
+          <button data-tab="web">Panel</button>
+        </div>
+
+        <!-- Trading -->
+        <div class="settings-pane" data-pane="trading">
+
+          <!-- Risk profili secici -->
+          <div style="margin-bottom: var(--sp-5);">
+            <label class="field-label" style="font-size: 13px;">Risk Profili — tek tıkla hazır ayar</label>
+            <div class="grid grid-3" style="gap: var(--sp-3); margin-top: var(--sp-2);">
+              <button type="button" class="risk-card" data-preset="safe">
+                <div class="risk-ic" style="color: var(--ok);">🛡️</div>
+                <div class="risk-name">Güvenli</div>
+                <div class="risk-desc">Az ama sağlam işlem. Yüksek eşik, düşük slippage. Yeni başlayanlar için.</div>
+                <div class="risk-vals">Eşik 1.0% • Slip 0.15% • 50 USDT</div>
+              </button>
+              <button type="button" class="risk-card" data-preset="balanced">
+                <div class="risk-ic" style="color: var(--accent);">⚖️</div>
+                <div class="risk-name">Dengeli</div>
+                <div class="risk-desc">Orta sıklık, makul risk. Çoğu kullanıcı için önerilen.</div>
+                <div class="risk-vals">Eşik 0.6% • Slip 0.30% • 100 USDT</div>
+              </button>
+              <button type="button" class="risk-card" data-preset="aggressive">
+                <div class="risk-ic" style="color: var(--warn);">🔥</div>
+                <div class="risk-name">Agresif</div>
+                <div class="risk-desc">Çok işlem, yüksek risk. Düşük eşik, yüksek slippage. Deneyimli kullanıcı.</div>
+                <div class="risk-vals">Eşik 0.3% • Slip 0.60% • 200 USDT</div>
+              </button>
+            </div>
+            <div id="preset-msg" class="dim" style="font-size: 12px; margin-top: var(--sp-2);"></div>
+          </div>
+          <hr class="divider" />
+
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Parite</label>
+              <input class="input mono" id="s-pair" list="pair-options" placeholder="BTC/USDT" autocomplete="off" />
+              <datalist id="pair-options"></datalist>
+              <div class="field-hint">
+                <a href="#" id="load-pairs" style="color:var(--accent);">↻ İki borsada ortak pariteleri yükle</a>
+                <span id="pairs-count" class="dim"></span><br>
+                <b>Düşük hacimli coinlerde fark daha büyük</b> → daha çok işlem (ama daha riskli).
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Sabit alım tutarı (USDT)</label>
+              <input class="input" type="number" step="0.1" id="s-fixed_buy_usdt" />
+              <div class="field-hint">Her trade'de bu kadar USDT'lik alım yapılır. <b>↑ Büyük = işlem başına çok kâr/zarar</b> (risk ↑) • <b>↓ Küçük = düşük kâr/zarar</b> (risk ↓).</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Minimum spread (%) — kâr eşiği</label>
+              <input class="input" type="number" step="0.01" id="s-min_spread_pct" />
+              <div class="field-hint">Net fark bu eşiği geçince işlem açılır. <b>↑ Yüksek = az ama kârlı işlem</b> (güvenli) • <b>↓ Düşük = çok ama ince marjlı işlem</b> (riskli).</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Slippage toleransı (%)</label>
+              <input class="input" type="number" step="0.01" id="s-slippage_tolerance_pct" />
+              <div class="field-hint">Fiyat kaymasına ne kadar izin var. <b>↑ Yüksek = daha çok işlem ama kötü fiyat riski</b> • <b>↓ Düşük = sadece iyi fiyatlar</b> (güvenli, az işlem).</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Tick aralığı (ms)</label>
+              <input class="input" type="number" step="50" id="s-tick_ms" />
+              <div class="field-hint">Bot kaç ms aralıkla fiyat kontrol etsin.</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Min coin miktarı (init için)</label>
+              <input class="input" type="number" step="0.0001" id="s-min_coin_amount" />
+              <div class="field-hint">Bu kadar coin yoksa bot başlatılmaz.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label class="toggle">
+              <input type="checkbox" id="s-paper_trading" />
+              <span class="toggle-track"></span>
+              <span><b>Paper trading</b> &nbsp;<span class="dim">— Gerçek emir göndermez, orderbook üzerinden simüle eder.</span></span>
+            </label>
+          </div>
+          <div class="btn-row" style="margin-top: var(--sp-5);">
+            <button class="btn" data-save="trading">Kaydet</button>
+            <span class="dim" style="font-size: 12px;">Değişiklikler bir sonraki tick'te aktif.</span>
+          </div>
+        </div>
+
+        <!-- Risk -->
+        <div class="settings-pane" data-pane="risk" style="display:none">
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Günlük max trade</label>
+              <input class="input" type="number" step="1" id="s-max_trades_per_day" />
+              <div class="field-hint">Aşılırsa bot otomatik pause olur.</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Ardışık hata limiti</label>
+              <input class="input" type="number" step="1" id="s-consecutive_error_stop" />
+              <div class="field-hint">Bu kadar ardışık hatadan sonra bot durur.</div>
+            </div>
+          </div>
+
+          <hr class="divider" />
+          <h3 style="font-size:14px; margin-bottom: var(--sp-3);">Otomatik Dur — Kâr / Zarar Freni</h3>
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Kâr hedefi (USDT)</label>
+              <input class="input" type="number" step="1" id="s-profit_target_usdt" placeholder="0 = kapalı" />
+              <div class="field-hint">Toplam kâr bu tutara ulaşınca bot <b>otomatik durur</b>. 0 = sınırsız (kapalı).</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Zarar durdurma / stop-loss (USDT)</label>
+              <input class="input" type="number" step="1" id="s-stop_loss_usdt" placeholder="0 = kapalı" />
+              <div class="field-hint">Toplam zarar bu tutara ulaşınca bot <b>otomatik durur</b>. 0 = kapalı. Örn: 50 yazarsan -50 USDT'de durur.</div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: var(--sp-5);">
+            <button class="btn" data-save="risk">Kaydet</button>
+          </div>
+        </div>
+
+        <!-- Exchanges -->
+        <div class="settings-pane" data-pane="exchanges" style="display:none">
+          <div class="banner warn" style="margin-bottom: var(--sp-5);">
+            <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <div>API anahtarlarını <b>withdraw yetkisi olmadan</b> oluşturun. Maskelenmiş alanlar boş bırakıldığında değiştirilmez. Anahtar değişikliği <b>bot restart</b> ile aktif olur.</div>
+          </div>
+
+          <div class="card nested">
+            <h3>WhiteBit</h3>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">API Key</label>
+                <input class="input mono" id="s-whitebit-api_key" placeholder="••••" />
+              </div>
+              <div class="field">
+                <label class="field-label">API Secret</label>
+                <input class="input mono" type="password" id="s-whitebit-api_secret" placeholder="••••" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Taker komisyon</label>
+                <input class="input" type="number" step="0.0001" id="s-whitebit-taker_fee" />
+                <div class="field-hint">0.001 = %0.1</div>
+              </div>
+              <div class="field row" style="align-self: end; gap: var(--sp-3);">
+                <button class="btn secondary sm" data-test-ex="whitebit">🔌 Bağlantıyı test et</button>
+                <span id="test-whitebit-msg" class="dim" style="font-size: 12px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card nested">
+            <h3>MEXC</h3>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">API Key</label>
+                <input class="input mono" id="s-mexc-api_key" placeholder="••••" />
+              </div>
+              <div class="field">
+                <label class="field-label">API Secret</label>
+                <input class="input mono" type="password" id="s-mexc-api_secret" placeholder="••••" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label class="field-label">Taker komisyon</label>
+                <input class="input" type="number" step="0.0001" id="s-mexc-taker_fee" />
+                <div class="field-hint">0.001 = %0.1</div>
+              </div>
+              <div class="field row" style="align-self: end; gap: var(--sp-3);">
+                <button class="btn secondary sm" data-test-ex="mexc">🔌 Bağlantıyı test et</button>
+                <span id="test-mexc-msg" class="dim" style="font-size: 12px;"></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: var(--sp-5);">
+            <button class="btn" data-save="exchanges">Kaydet</button>
+          </div>
+        </div>
+
+        <!-- Telegram -->
+        <div class="settings-pane" data-pane="telegram" style="display:none">
+          <div class="field">
+            <label class="toggle">
+              <input type="checkbox" id="s-tg-enabled" />
+              <span class="toggle-track"></span>
+              <span><b>Telegram bildirimi aktif</b></span>
+            </label>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Bot Token</label>
+              <input class="input mono" type="password" id="s-tg-bot_token" placeholder="••••" />
+              <div class="field-hint">@BotFather'dan oluştur. Format: 1234567890:ABC...</div>
+            </div>
+            <div class="field">
+              <label class="field-label">Chat ID</label>
+              <input class="input mono" id="s-tg-chat_id" placeholder="örn. 123456789" />
+              <div class="field-hint">@userinfobot'a yaz, sana chat ID'ni söyler.</div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: var(--sp-5);">
+            <button class="btn" data-save="telegram">Kaydet</button>
+            <button class="btn secondary" id="btn-test-telegram">📨 Test mesajı gönder</button>
+            <span id="test-tg-msg" class="dim" style="font-size: 12px; align-self: center;"></span>
+          </div>
+        </div>
+
+        <!-- Web -->
+        <div class="settings-pane" data-pane="web" style="display:none">
+          <div class="form-row">
+            <div class="field">
+              <label class="field-label">Kullanıcı adı</label>
+              <input class="input" id="s-web-username" />
+            </div>
+            <div class="field">
+              <label class="field-label">Şifre (değiştirmek için)</label>
+              <input class="input" type="password" id="s-web-password" placeholder="••••" />
+              <div class="field-hint">Boş bırakırsanız mevcut şifre korunur.</div>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: var(--sp-5);">
+            <button class="btn" data-save="web">Kaydet</button>
+            <span class="dim" style="font-size: 12px; align-self: center;">Şifre değişirse yeniden giriş gerekir.</span>
+          </div>
+
+          <hr class="divider" />
+          <h3 style="font-size:14px; margin-bottom: var(--sp-3);">7/24 Çalışma</h3>
+          <div class="field">
+            <label class="toggle">
+              <input type="checkbox" id="s-autostart" />
+              <span class="toggle-track"></span>
+              <span><b>Windows açılışında otomatik başlat</b></span>
+            </label>
+            <div class="field-hint" style="margin-top: 8px;">
+              Açık olduğunda bilgisayar her açıldığında bot kendiliğinden başlar (Başlangıç klasörüne kısayol eklenir).
+              Bilgisayarınızı 7/24 açık tutuyorsanız önerilir.
+              <span id="autostart-msg" class="dim"></span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- =================== LOGS VIEW =================== -->
+    <div class="view" id="view-logs">
+      <div class="card">
+        <div class="card-header">
+          <h2 style="margin: 0;">Canlı Loglar</h2>
+          <div class="btn-row">
+            <select class="select" id="logs-level" style="width: 160px;">
+              <option value="">Tüm seviyeler</option>
+              <option value="ERROR">Sadece ERROR</option>
+              <option value="WARNING">WARNING+</option>
+              <option value="INFO">INFO+</option>
+            </select>
+            <select class="select" id="logs-n" style="width: 100px;">
+              <option>100</option><option selected>200</option><option>500</option><option>1000</option>
+            </select>
+            <label class="toggle">
+              <input type="checkbox" id="logs-autoscroll" checked />
+              <span class="toggle-track"></span>
+              <span style="font-size: 12.5px;">Auto-scroll</span>
+            </label>
+          </div>
+        </div>
+        <div class="log-area" id="log-area"><span class="dim">Yükleniyor…</span></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Trade detail modal -->
+<div class="modal-mask" id="trade-modal">
+  <div class="modal">
+    <h3>İşlem Detayı</h3>
+    <div id="trade-modal-body"></div>
+    <div class="btn-row" style="margin-top: var(--sp-5);">
+      <button class="btn secondary" id="trade-modal-close">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Arbitaj Bot — Kullanım Rehberi</title>
+<style>
+:root{
+  --bg:#0f1218;--card:#161a22;--card2:#1c212b;--bd:#262c38;--tx:#e6e9ef;--tx2:#aab2c0;--tx3:#6b7686;
+  --ac:#5b8def;--ac2:#8b5cf6;--ok:#34d399;--warn:#fbbf24;--err:#f87171;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;line-height:1.7;font-size:16px}
+.wrap{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+.hero{text-align:center;padding:40px 0 32px;border-bottom:1px solid var(--bd);margin-bottom:40px}
+.logo{width:64px;height:64px;border-radius:16px;background:linear-gradient(135deg,#6296ff,#8b5cf6);display:inline-grid;place-items:center;font-size:28px;font-weight:800;color:#fff;margin-bottom:16px;box-shadow:0 8px 24px rgba(91,141,239,.35)}
+h1{font-size:32px;font-weight:700;letter-spacing:-.5px}
+.sub{color:var(--tx2);font-size:17px;margin-top:8px}
+h2{font-size:24px;font-weight:700;margin:48px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--ac);display:inline-block}
+h3{font-size:19px;font-weight:600;margin:28px 0 10px;color:#fff}
+p{color:var(--tx2);margin:12px 0}
+b,strong{color:var(--tx)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px 28px;margin:20px 0}
+.steps{counter-reset:s;list-style:none;margin:16px 0}
+.steps li{position:relative;padding:14px 0 14px 52px;border-bottom:1px solid var(--bd)}
+.steps li:last-child{border-bottom:none}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:600;margin:2px}
+.b-ok{background:rgba(52,211,153,.15);color:var(--ok)}
+.b-warn{background:rgba(251,191,36,.15);color:var(--warn)}
+.b-info{background:rgba(91,141,239,.15);color:var(--ac)}
+.callout{border-left:4px solid var(--ac);background:var(--card2);border-radius:0 10px 10px 0;padding:16px 20px;margin:20px 0}
+.callout.warn{border-color:var(--warn)}
+.callout.danger{border-color:var(--err)}
+.callout .t{font-weight:700;color:#fff;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.feat{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px 20px}
+.feat .ic{font-size:24px;margin-bottom:8px}
+.feat h4{font-size:16px;margin-bottom:4px;color:#fff}
+.feat p{font-size:14px;margin:0}
+code{background:var(--card2);padding:2px 8px;border-radius:6px;font-family:Consolas,monospace;font-size:14px;color:#bfd5ff}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-size:15px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--bd)}
+th{color:var(--tx3);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;margin:24px 0;padding:24px;background:var(--card2);border-radius:14px}
+.flow .box{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 18px;text-align:center;min-width:130px}
+.flow .box .lab{font-size:12px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px}
+.flow .box .val{font-weight:700;color:#fff;margin-top:2px}
+.flow .arr{color:var(--ac);font-size:24px}
+.toc{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:20px 28px;margin:24px 0}
+.toc a{color:var(--ac);text-decoration:none;display:block;padding:5px 0}
+.toc a:hover{text-decoration:underline}
+.foot{text-align:center;color:var(--tx3);font-size:14px;margin-top:60px;padding-top:24px;border-top:1px solid var(--bd)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="logo">A</div>
+    <h1>Arbitaj Bot</h1>
+    <div class="sub">WhiteBit &harr; MEXC otomatik arbitraj botu — Kullanım Rehberi</div>
+  </div>
+
+  <div class="toc">
+    <b>İçindekiler</b>
+    <a href="#nedir">1. Bot ne yapar?</a>
+    <a href="#baslat">2. Botu başlatma ve durdurma</a>
+    <a href="#panel">3. Panel bölümleri</a>
+    <a href="#paper">4. Paper mode (demo) nedir?</a>
+    <a href="#canli">5. Gerçek işleme geçiş</a>
+    <a href="#api">6. API anahtarı alma</a>
+    <a href="#guvenlik">7. Güvenlik</a>
+    <a href="#sss">8. Sık sorulan sorular</a>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="nedir">1. Bot ne yapar?</h2>
+  <p>Bu bot, aynı kripto paranın <b>iki farklı borsadaki (WhiteBit ve MEXC) fiyat farkını</b> kullanarak otomatik alım-satım yapar. Buna <b>arbitraj</b> denir.</p>
+
+  <div class="flow">
+    <div class="box"><div class="lab">WhiteBit</div><div class="val">Coin var</div></div>
+    <div class="arr">&rarr;</div>
+    <div class="box"><div class="lab">Fiyat farkı oluşunca</div><div class="val">Sat + Al</div></div>
+    <div class="arr">&rarr;</div>
+    <div class="box"><div class="lab">MEXC</div><div class="val">Para var</div></div>
+  </div>
+
+  <p>Basit mantığı: Bir borsada coin pahalıyken satar, diğer borsada ucuzken alır. Aradaki fark <b>kâr</b> olarak kalır. Bot bunu sürekli izler ve fark yeterince büyük olunca otomatik işlem yapar.</p>
+
+  <div class="callout">
+    <div class="t">Örnek</div>
+    WhiteBit'te 2400 coin'i 103 USDT'ye satar, MEXC'de 100 USDT'lik coin alır. Aradaki <b>3 USDT kâr</b> hesapta birikir. Sonra roller değişir ve döngü devam eder.
+  </div>
+
+  <!-- 2 -->
+  <h2 id="baslat">2. Botu başlatma ve durdurma</h2>
+
+  <h3>Başlatmak</h3>
+  <ul class="steps">
+    <li>Masaüstündeki <b>"Arbitaj Bot"</b> kısayoluna çift tıklayın</li>
+    <li>Siyah bir komut penceresi açılır — <b>bu pencereyi kapatmayın</b>, bot orada çalışır</li>
+    <li>5 saniye sonra tarayıcınızda panel otomatik açılır</li>
+    <li>Açılmazsa tarayıcıya şunu yazın: <code>http://127.0.0.1:5000</code></li>
+    <li>Giriş yapın — Kullanıcı: <code>admin</code> &nbsp; Şifre: <code>change-me</code></li>
+  </ul>
+
+  <div class="callout warn">
+    <div class="t">İlk girişte şifrenizi değiştirin</div>
+    Panel açıldıktan sonra <b>Ayarlar &rarr; Panel</b> bölümünden kullanıcı adı ve şifreyi değiştirin.
+  </div>
+
+  <h3>Durdurmak</h3>
+  <p>Üç yoldan biri:</p>
+  <ul class="steps">
+    <li>Bot komut penceresini kapatın (sağ üst X)</li>
+    <li>Veya panelde <b>"Durdur"</b> butonuna basın</li>
+    <li>Veya Başlat menüsünde <b>"Arbitaj Bot Durdur"</b> kısayolunu çalıştırın</li>
+  </ul>
+
+  <!-- 3 -->
+  <h2 id="panel">3. Panel bölümleri</h2>
+  <p>Panelin solunda 4 sekme var:</p>
+
+  <div class="grid2">
+    <div class="feat"><div class="ic">📊</div><h4>Dashboard</h4><p>Toplam kâr, günlük işlem sayısı, anlık fiyat farkı, hangi borsada coin/para olduğu ve canlı grafikler. Başlat/Durdur butonları burada.</p></div>
+    <div class="feat"><div class="ic">💱</div><h4>İşlemler</h4><p>Yapılan tüm alım-satımların geçmişi. Tarih, miktar, kâr detayları. CSV olarak indirilebilir.</p></div>
+    <div class="feat"><div class="ic">⚙️</div><h4>Ayarlar</h4><p>Parite, kâr eşiği, alım tutarı, API anahtarları, Telegram bildirimi ve panel şifresi. Hepsi buradan ayarlanır.</p></div>
+    <div class="feat"><div class="ic">📋</div><h4>Loglar</h4><p>Botun anlık olarak ne yaptığını gösteren canlı kayıt. Bir sorun olursa buraya bakılır.</p></div>
+  </div>
+
+  <h3>Dashboard'daki önemli göstergeler</h3>
+  <table>
+    <tr><th>Gösterge</th><th>Anlamı</th></tr>
+    <tr><td><b>Toplam kâr</b></td><td>Bot başladığından beri biriken net kâr (USDT)</td></tr>
+    <tr><td><b>Anlık spread</b></td><td>İki borsa arasındaki şu anki fiyat farkı yüzdesi</td></tr>
+    <tr><td><b>Eşik</b></td><td>Bu yüzdeyi geçince bot işlem açar (Ayarlar'dan değiştirilir)</td></tr>
+    <tr><td><b>Simüle (net)</b></td><td>Komisyon + kayma sonrası gerçekleşecek tahmini fark</td></tr>
+    <tr><td><b>Coin / Para tarafı</b></td><td>Şu an hangi borsada coin, hangisinde para olduğu</td></tr>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="paper">4. Paper mode (demo) nedir?</h2>
+  <p>Bot ilk kurulduğunda <span class="badge b-warn">PAPER MODE</span> ile gelir. Bu modda:</p>
+  <div class="card">
+    <p style="margin-top:0">✅ Borsalardan <b>gerçek canlı fiyatları</b> çeker<br>
+    ✅ "Şu an işlem yapsaydım şöyle olurdu" diye <b>simülasyon</b> yapar<br>
+    ❌ <b>Gerçek emir GÖNDERMEZ</b> — paranıza dokunmaz<br>
+    ✅ Sahte bakiye üzerinden panelde her şeyi gösterir</p>
+  </div>
+  <p>Amaç: Gerçek paraya geçmeden önce botun nasıl davrandığını <b>birkaç saat / gün</b> izleyip güvenmenizi sağlamak.</p>
+
+  <!-- 5 -->
+  <h2 id="canli">5. Gerçek işleme geçiş</h2>
+  <div class="callout danger">
+    <div class="t">Önce mutlaka paper modda test edin!</div>
+    Gerçek işleme geçmeden önce botu paper modda izleyin ve mantığından emin olun.
+  </div>
+  <ul class="steps">
+    <li>Önce API anahtarlarınızı girin (bkz. bölüm 6)</li>
+    <li><b>Ayarlar &rarr; Trading</b> sekmesine gidin</li>
+    <li><b>"Paper trading"</b> düğmesini kapatın</li>
+    <li>İlk testte <b>küçük tutarla</b> başlayın: "Sabit alım tutarı"nı <code>5</code> USDT yapın</li>
+    <li>1-2 işlem gözlemleyin, doğru çalıştığından emin olun</li>
+    <li>Sonra tutarı yükseltin</li>
+  </ul>
+
+  <!-- 6 -->
+  <h2 id="api">6. API anahtarı alma</h2>
+  <p>Botun borsalarınıza bağlanması için <b>API anahtarı</b> gerekir. Bu, botun sizin adınıza işlem yapmasını sağlayan bir şifredir.</p>
+
+  <div class="callout danger">
+    <div class="t">ÇOK ÖNEMLİ</div>
+    API anahtarı oluştururken <b>"Withdraw" (Para Çekme) iznini KESİNLİKLE KAPALI</b> tutun. Bot para çekmez, sadece alım-satım yapar. Bu, hesabınızın güvenliği içindir.
+  </div>
+
+  <h3>WhiteBit</h3>
+  <ul class="steps">
+    <li><code>whitebit.com/profile/api-keys</code> adresine gidin</li>
+    <li>"Create New API Key" tıklayın</li>
+    <li>İzinler: <span class="badge b-ok">Trading ✓</span> <span class="badge b-warn">Withdraw ✗</span></li>
+    <li>Key ve Secret'ı kopyalayıp panelde Ayarlar &rarr; Borsalar'a yapıştırın</li>
+  </ul>
+
+  <h3>MEXC</h3>
+  <ul class="steps">
+    <li><code>mexc.com/user/openapi</code> adresine gidin</li>
+    <li>"Create API" tıklayın</li>
+    <li>İzinler: <span class="badge b-ok">Spot Trading ✓</span> <span class="badge b-warn">Withdraw ✗</span></li>
+    <li>Key ve Secret'ı panelde Ayarlar &rarr; Borsalar'a yapıştırın</li>
+  </ul>
+
+  <p>Anahtarı girdikten sonra <b>"Bağlantıyı test et"</b> butonuna basarak doğru çalıştığını kontrol edin.</p>
+
+  <!-- 7 -->
+  <h2 id="guvenlik">7. Güvenlik</h2>
+  <div class="card">
+    <p style="margin-top:0">🔒 API anahtarlarında <b>çekme yetkisi olmasın</b><br>
+    🔒 Panel şifrenizi değiştirin (varsayılan <code>change-me</code> kalmasın)<br>
+    🔒 Bot sadece <b>kendi bilgisayarınızda</b> çalışır, internete açılmaz<br>
+    🔒 Bilgisayarınız paylaşımlıysa Windows şifresi koyun<br>
+    🔒 <code>config.yaml</code> dosyasını kimseyle paylaşmayın (anahtarlarınız orada)</p>
+  </div>
+
+  <!-- 8 -->
+  <h2 id="sss">8. Sık sorulan sorular</h2>
+
+  <h3>Panel açılmıyor</h3>
+  <p>Tarayıcıya elle <code>http://127.0.0.1:5000</code> yazın. Bot penceresinin açık olduğundan emin olun.</p>
+
+  <h3>"API key invalid" hatası</h3>
+  <p>Anahtarı yanlış kopyaladınız veya yanlış izinle oluşturdunuz. Borsada anahtarı silip yeniden oluşturun.</p>
+
+  <h3>"Pair yok" hatası</h3>
+  <p>Seçtiğiniz parite o borsada listeli değil. İki borsada da ortak olan bir parite seçin (örn. BTC/USDT, ETH/USDT).</p>
+
+  <h3>Bot bir gün çalışırken durdu, "kurulum eksik" diyor</h3>
+  <p>Antivirüs programı bir dosyayı silmiş olabilir. Kurulum klasöründeki <code>antivirus-istisna-ekle.bat</code> dosyasını <b>sağ tık &rarr; Yönetici olarak çalıştır</b> yapın, sonra programı yeniden açın.</p>
+
+  <h3>Telegram bildirimi gelmiyor</h3>
+  <p>Telegram'da kendi botunuza <code>/start</code> yazdığınızdan emin olun. Ayarlar &rarr; Telegram'dan "Test mesajı gönder" ile deneyin.</p>
+
+  <div class="foot">
+    Arbitaj Bot &bull; Bu rehber kurulum klasöründe <code>KULLANIM-REHBERI.html</code> olarak bulunur.<br>
+    Sorularınız için satın alma kanalınızdan iletişime geçin.
+  </div>
+
+</div>
+</body>
+</html>
